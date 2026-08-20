@@ -80,7 +80,7 @@ Loop1:
         ASR     R5, R0, #1      ; Divide the number by 2 (m = n / 2) and store the result in R5
         MOV     R6, #2          ; Initialize R6 with 2 (i = 2)
 
-Loop2:
+Loop2: ; actually checking if number is prime or composite
 ; ============ Add your code below ==============================
 ; solution
 	CMP R6, R5							; Compare i with m (i > n / 2?)
@@ -96,9 +96,9 @@ Loop2:
 
 ; ============ Add your code below ==============================
 ; solution
-
-
-
+    BEQ False ; if vals equal branch (n divisible by i so num is composite) branch to false automatically
+    ADD R6, R6, #1 ; incrementing i val
+    B Loop2 ; Loops to check next factor
 
 True:
     MOV R7, #1 ; Initializing R7 with the number one - similar to the is-prime var in C code
