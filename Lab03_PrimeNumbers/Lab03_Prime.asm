@@ -83,9 +83,9 @@ Loop1:
 Loop2:
 ; ============ Add your code below ==============================
 ; solution
-								; Compare i with m (i > n / 2?)
-								; If i > m, the number is prime (branch to True)
-                                ; Caution: are you checking signed or unsigned numbers?
+	CMP R6, R5							; Compare i with m (i > n / 2?)
+	BHI True							; If i > m, the number is prime (branch to True)
+                                        ; Caution: are you checking signed or unsigned numbers?
 
 ; ============= End of your code ================================
 
@@ -100,13 +100,18 @@ Loop2:
 
 
 
-True
+True:
+    MOV R7, #1 ; Initializing R7 with the number one - similar to the is-prime var in C code
+    STRB R7, [R2] ; Store 8 bit val of R7 into address R2
+    ADD R2,R2, #1 ; incrementing to the next location in R2 - same function as ResAddr in C
+    B Loop1 ; After storing the value going back (branch) to loop one in order to check the next val
 
 
-
-False
-
-
+False:
+    MOV R7, #-1 ; Initialiazing R7 w/ -1 - similar to the is-prime var in C
+    STRB R7, [R2] ; Store 8 bit val of R7 into address R2
+    ADD R2, R2, #1 ; Incrementing to the next location in R2 - same function as ResAddr in C
+    B Loop1; After storing the value going back (branch) to loop one in order to check the next val
 
 
 ; ============= End of your code ================================
