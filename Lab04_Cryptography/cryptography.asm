@@ -61,17 +61,48 @@ Encrypt:   .asmfunc
 ; ============ Add your code and comments below ===================
 
     ; Use EOM defined at line 44 for '#'
+    PUSH {R4-R10, LR}
 
+    MOV R8, R0; Saving the address at R0 into R8 so isn't lost in XOR func
+    MOV R9, R1; Saving the XOR key
+    MOV R5, R2 ; XOR-Bytes can modify R0-R3 so putting the address to store encrypted message into R5
+
+
+    LDRB R7, EOM; Loading EOM Byte into R7
+
+;BEGINING OF LOOP
+ENCRYPT_LOOP: ; Label to get back to the top of the loop
+ LDRB R3, [R8]  ;Loading one Byte of the OG WORD at the address stored in R8 temporarily putting in R3
+
+
+ MOV R4, R3 ; R0-R3 can be modified so storing the byte in temp register R4 so it can't be messed with
+ MOV R0, R3; Putting byte in R0 b/c R0 is first arguement of XOR
+ MOV R1, R9; putting the key into R1
 
 
 
     ; You must use the XOR_bytes function for exclusive or!
-    BL XOR_bytes        ; XOR_Bytes
+    BL XOR_bytes        ; XOR_Bytes - return value will go into R0
+    STRB R0, [R5] ; Storing the encrypted byte
+
+; Checking to see if reached end of word
+
+ CMP R0, R7   ; Comparing the value stored in R4 temporarily to see if it is a pound.
+ BEQ ENCRYPT_DONE ; If the character is a pound will jump to the end of the encryption portion
 
 
 
 
+ ; moving to the next byte by incrementing by one
+ ADD R5, R5, #1
+ ADD R8, R8, #1
 
+ B ENCRYPT_LOOP ; Going back to the top of the loop
+
+ENCRYPT_DONE: ; Label to jump to the end of the encryption portion, used in line 81
+
+
+ POP {R4-R10, PC}
 ; =============== End of your code ================================
     .endasmfunc
 
@@ -94,12 +125,49 @@ Decrypt:    .asmfunc
 
     ; Use EOM defined at line 44 for '#'
 
+    PUSH {R4-R10, LR}
+    ; Loading addresses into registers
+    MOV R8, R0; Saving the address of the encrypted message at R0 into R8 so isn't lost in XOR func
+    MOV R9, R1; Saving the XOR key
+    MOV R5, R2 ; Saving the address of the decrypted message at R2 into R5 so isn't lost in XOR func
 
+
+    LDRB R7, EOM; Loading EOM Byte into R7
+
+    ;BEGINING OF LOOP
+DECRYPT_LOOP: ; Label to get back to the top of the loop
+ LDRB R3, [R8]  ;Loading one Byte of the encrypted word at the address stored in R8 temporarily putting in R3
+
+
+
+
+    MOV R4, R3 ; Storing byte loaded into R3 so isn't lost in XOR func
+
+    ; Loading registers so XOR func can be used
+    MOV R0, R3 ; Putting byte in R0 b/c R0 is first arguement of XOR
+    MOV R1, R9 ; putting the key into R1
 
 
     ; You must use the XOR_bytes function for exclusive or!
     BL XOR_bytes        ; XOR_Bytes
+    STRB R0, [R5] ; Storing the decrypted byte
 
+; Checking to see if reached end of word
+
+    CMP R0, R7   ; Comparing the value stored in R4 temporarily to see if it is a pound.
+    BEQ DECRYPT_DONE ; If the character is a pound will jump to the end of the encryption portion
+
+
+
+    ; moving to the next byte by incrementing by one
+    ADD R5, R5, #1
+    ADD R8, R8, #1
+
+    B DECRYPT_LOOP ; Going back to the top of the loop
+
+DECRYPT_DONE: ; Label to jump to the end of the encryption portion, used in line 81
+
+    POP {R4-R10, PC}
 
 
 
