@@ -404,7 +404,10 @@ void Nokia5110_OutString(const char* ptr){
 
     // You write this as part of Lab 5
     // You must use Nokia5110_OutChar
-
+while (*ptr != '\0') {         // starting while loop, while character is not the null term
+    Nokia5110_OutChar(*ptr); //calling outchar func to print characters of string at address ptr
+    ptr++; //incrementing pointer
+}
 }
 
 
@@ -442,23 +445,54 @@ static int Nokia_Num2String(uint32_t n) {
 
 void Nokia5110_OutUDec(uint32_t n, int min_length){
     // Write this as part of Lab 5
-
     // Convert the number into a reversed string.
     int count = Nokia_Num2String(n);
+
+    while (count < min_length) {
+        Nokia5110_OutChar(' '); //printing spaces if needed
+        min_length--;
+    }
+    //Need to print from last digit to first b/c of buffer
+    for (int i = count - 1; i >=0; i--){
+        Nokia5110_OutChar(Buffer[i]);
+    }
 }
 
 
 void Nokia5110_OutSDec(int32_t n, int min_length){
     // Write this as part of Lab 5
-
+    uint32_t x = 0;
     // assign the magnitude of n to x
+    if (n < 0 ) {
+        x = (uint32_t)(-(n+1))+1; // Adding the ones to ensure overflow does not happen
+    } else {
+        x = (uint32_t)n; //If the number is already positive x=n
+    }
     // Ensure the magnitude of -2147483648(0x80000000) is 2147483648(0x80000000).
     // You are not allowed to use the built-in abs() function.
-    uint32_t x = 0;
+
 
     // Convert the number into a reversed string.
     int count = Nokia_Num2String(x);
+    int length = count; //number of characters needed for num
 
+    if (n<0) {
+        length++; //negative need an extra space for neg sign
+    }
+    //Printing Spaces
+    while(length < min_length){
+        Nokia5110_OutChar(' ');
+        length++;
+    }
+
+    //Printing the negative if num negative
+    if (n<0) {
+        Nokia5110_OutChar('-');
+    }
+    //Printing digits
+    for (int i = count - 1; i >=0; i--){
+            Nokia5110_OutChar(Buffer[i]);
+        }
 }
 
 
