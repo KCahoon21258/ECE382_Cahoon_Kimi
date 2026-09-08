@@ -144,22 +144,31 @@ void Program8_3(void) {
         // Warning: Do not use hard-coded numbers. Use BUMP1 - BUMP6 defined in bump.h
 
         // wait for 100 ms
-        Clock_Delay1ms(100);
+        Clock_Delay1ms(500);
 
         // Read the state of the bump switches
-        bump = 0;       // update this line
+        bump = Bump_Read();       // update this line
 
         // Read the alarm activation switch (right-most bump switch, BUMP1)
         // If activated (armed), isArmed is set to true, otherwise false
-        isArmed = 0;    // update this line. Do not use hard-coded numbers.
+        isArmed = (bump & BUMP1);    // update this line. Do not use hard-coded numbers. true when bump 1 pressed
+
 
         // Read the window switches (BUMP5 and BUMP6)
         // windows is set based on the state of the two left bump switches
-        windows = 0;    // update this line. Do not use hard-coded numbers.
+        windows = bump & (BUMP5 | BUMP6);  //storing states of BUMP5 & 6 - two window switches
+        // update this line. Do not use hard-coded numbers.
 
         // If the alarm is armed and the windows (BUMP5 and BUMP6) are not secure, toggle the LED
         // Otherwise, turn the LED off
         // Do not use hard-coded numbers.
+
+        if (isArmed && windows != (BUMP5 | BUMP6) ){ // Seeing is isArmed is true and comparing to if either or both windows not secure
+            LED_Toggle();
+        }else {
+            LED_Off();
+        }
+
 
 
     }
@@ -167,7 +176,7 @@ void Program8_3(void) {
 
 
 void main(void){
-    Program8_1();
-    // Program8_2();
-    // Program8_3();
+//    Program8_1();
+//     Program8_2();
+     Program8_3();
 }

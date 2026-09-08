@@ -14,14 +14,14 @@
 ; The dots between addresses are for easy reading.
 ; Do not add dots in your code.
         .align 4
-P1SEL0  .word 0  ; replace 0 with the address
-P1SEL1  .word 0  ; replace 0 with the address
-P1DIR   .word 0  ; replace 0 with the address
-P1OUT   .word 0  ; replace 0 with the address
+P1SEL0  .word 0x40004C0A  ; replace 0 with the address
+P1SEL1  .word 0x40004C0C  ; replace 0 with the address
+P1DIR   .word 0x40004C04  ; replace 0 with the address
+P1OUT   .word 0x40004C02  ; replace 0 with the address
 
 ; Use this delay for Homework 8.
 ; You need to adjust this value in Lab8.
-DELAY   .word 1200000
+DELAY   .word 1994400 //1200000 x 1.622/1 to get desired value
 
         ; global functions external function can access these functions.
         .global LED_Init
@@ -75,7 +75,11 @@ LED_On:         .asmfunc
 ; Do not use LED_Off or LED_On
 LED_Toggle: 	.asmfunc
 ; add your code here
-
+ LDR R1, P1OUT ; Load address of P1OUT register into R1
+ LDRB R0, [R1] ; Load 8 bit value from R1 into R0
+ EOR R0, R0, #0X01 ; XOR w/ 00000001 with bit at P1.0 to toggle
+ STRB R0, [R1] ; Store new P1.0 val into register
+ BX LR ; return
 
         .endasmfunc
 

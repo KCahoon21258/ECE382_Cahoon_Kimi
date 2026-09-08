@@ -57,10 +57,12 @@ policies, either expressed or implied, of the FreeBSD Project.
 // pins 7,6,5,3,2,0
 void Bump_Init(void){
     // write this as part of Homework 8
-    // 1) configure P4.7-P4.5, P4.3, P4.2, and P4.0 as GPIO
-    // 2) make P4.7-P4.5, P4.3, P4.2, and P4.0 in
-    // 3) enable pull resistors on P4.7-P4.5, P4.3, P4.2, and P4.0
-    //    P4.7-P4.5, P4.3, P4.2, and P4.0 are pull-up
+P4->SEL0 &= ~0xED;    // 1) configure P4.7-P4.5, P4.3, P4.2, and P4.0 as GPIO
+P4->SEL1 &= ~0xED;
+
+P4->DIR  &= ~0xED;    // 2) make P4.7-P4.5, P4.3, P4.2, and P4.0 in
+P4->REN  |= 0xED;    // 3) enable pull resistors on P4.7-P4.5, P4.3, P4.2, and P4.0
+P4->OUT  |= 0xED;    //    P4.7-P4.5, P4.3, P4.2, and P4.0 are pull-up
   
 }
 
@@ -75,9 +77,18 @@ void Bump_Init(void){
 // bit 0 Bump1
 uint8_t Bump_Read(void) {
     // write this as part of Lab 8
-    // 1)read the sensors (which are active low) and convert to active high
+ // 1)read the sensors (which are active low) and convert to active high; keeping anything w/ one otherwise a 0
+ // 2. Select, shift, combine, and output
 
-    // 2. Select, shift, combine, and output
-    return 0; // replace this line
+
+      // Keeping anything w one, otherwise 0 using AND. Then we have to invert using tilde
+     // Creating different vars to store the different pieces.
+    uint8_t data1 = (~P4 -> IN & 0xE0) >> 2;  // E0 is bumpers 6, 5, and 4. (P4.7-5) - binary 1110 0000; need to shift these ones by two
+    uint8_t data2 = (~P4 -> IN & 0x0C) >> 1 ; // 0C is bumpers 3 and 2 (P4.3-2) - binary 0000 1100; need to shift these ones by one
+    uint8_t data3 =(~P4 -> IN & 0x01) >> 0 ;  // 01 reps bit zero, and bumper one is already there so we need to keep it in that position but still invert it.
+
+    uint8_t data_combo = data1 | data2| data3;
+
+    return data_combo; // replace this line
 }
 
