@@ -1,4 +1,4 @@
-// Lab10_Debugmain.c
+// Lab10_Debugmain.c Kimi Cahoon
 // Runs on MSP432
 // Student version to Debug lab
 // Daniel and Jonathan Valvano
@@ -96,6 +96,19 @@ void Flash(void) {
     static uint16_t Time_1ms = 0;
 
     // Use Time_1ms to keep the LED light RED for 5 ms and BLUE for 5 ms.
+    if(Time_1ms == 0){
+        LaunchPad_RGB(RED); // turning on red
+    }
+    if(Time_1ms ==5){
+        LaunchPad_RGB(BLUE); //turning on blue
+    }
+
+    Time_1ms++;
+
+    if(Time_1ms ==10){
+        Time_1ms = 0; //roll over
+    }
+
 
 
 
