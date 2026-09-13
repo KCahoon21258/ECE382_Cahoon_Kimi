@@ -103,7 +103,7 @@ void Flash(void) {
         LaunchPad_RGB(BLUE); //turning on blue
     }
 
-    Time_1ms++;
+    Time_1ms++; //increment
 
     if(Time_1ms ==10){
         Time_1ms = 0; //roll over
@@ -200,7 +200,7 @@ void Program10_3(void){
 
     // Contrast value 0xB1 looks good on red SparkFun
     // Adjust this from 0xA0 (lighter) to 0xCF (darker) if necessary.
-    uint8_t const contrast = 0xB1;
+    uint8_t const contrast = 0xC0;
     Nokia5110_SetContrast(contrast);
 
     Nokia5110_Clear();
@@ -215,10 +215,12 @@ void Program10_3(void){
     LaunchPad_RGB(MAGENTA);
     uint16_t count;
 
-    //EnableInterrupts();     // uncomment for background thread
+    EnableInterrupts();     // uncomment for background thread
 
     for (int i = 0; i < 1000; i++) {
+        DisableInterrupts();//temp stopping interrupts. adding this so TimerA2 background thread can't interrupt Increment()
         count = Increment();        // uncomment for foreground thread
+         EnableInterrupts(); //allow interrupts to happen again
         Clock_Delay1us(1000);
     }
 
@@ -238,7 +240,7 @@ void Program10_3(void){
 void main(void) {
 
     // Program10_1();
-    // Program10_2();
+//     Program10_2();
     Program10_3();
 
 }
