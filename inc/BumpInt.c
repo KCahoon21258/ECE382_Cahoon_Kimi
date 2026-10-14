@@ -62,22 +62,25 @@ void BumpInt_Init(void(*task)(uint8_t)){
     // write this as part of Lab 14
 	BumpTask = task;
 	// 1. Configure P4.7-P4.5, P4.3, P4.2, and P4.0 as GPIO
-
+	P4 ->SEL0 &= ~0xED;
+	P4-> SEL1 &= ~0xED;
 	// 2. Make P4.7-P4.5, P4.3, P4.2, and P4.0 input
-
+	P4-> DIR &= ~0xED;
 	// 3. Enable pull-up resistors on P4.7-P4.5, P4.3, P4.2, and P4.0
-
+	P4->REN |= 0xED;
+	P4->OUT |= 0xED;
 	// 4. P4.7-P4.5, P4.3, P4.2, and P4.0 are falling edge event
 	//    Set to falling edge events PxIFG flag is set with a high-to-low transition
-
+	P4->IES |= 0xED;
 	// 5. Clear all flags (IFG -> no interrupts pending)
-
+	P4-> IFG &= ~0xED;
     // 6. Enable interrupt on P4.7-P4.5, P4.3, P4.2, and P4.0 (enable IE)
-
+	P4->IE |= 0xED;
 	// 7. Setup the Nested Vector Interrupt Controller with priority 1
 	//    Ensure you choose the correct NVIC
     //    Enable IRQ 38 in NVIC
-
+    NVIC->IP[38] = (1<<5);
+    NVIC->ISER[1] = (1<<6);
 }
 
 
@@ -94,7 +97,13 @@ uint8_t BumpInt_Read(void){
     // 1. Read the sensors (which are active low) and convert to active high
 
     // 2. Select, shift, combine, and output
-    return 0; // replace this line
+    uint8_t data1 = (~P4 -> IN & 0xE0) >> 2;  // E0 is bumpers 6, 5, and 4. (P4.7-5) - binary 1110 0000; need to shift these ones by two
+    uint8_t data2 = (~P4 -> IN & 0x0C) >> 1 ; // 0C is bumpers 3 and 2 (P4.3-2) - binary 0000 1100; need to shift these ones by one
+    uint8_t data3 =(~P4 -> IN & 0x01) >> 0 ;  // 01 reps bit zero, and bumper one is already there so we need to keep it in that position but still invert it.
+
+    uint8_t data_combo = data1 | data2| data3;
+
+    return data_combo; // I JUST COPIED THIS FROM LAB 8
 }
 
 
@@ -104,7 +113,7 @@ void PORT4_IRQHandler(void){
     // write this as part of Lab 14
 
     // clear interrupt flags (No interrupt is pending)
-
+    P4->IFG &= ~0xED;
     // Call the user function with the value returned by BumpInt_Read()
     (*BumpTask)(BumpInt_Read());
 }
