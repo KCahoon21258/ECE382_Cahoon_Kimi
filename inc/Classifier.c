@@ -49,12 +49,12 @@
 
 
 // Complete the following lines
-//#define SIDEMAX     // largest side distance to wall in mm
-//#define SIDEMIN     // smallest side distance to wall in mm
-//#define CENTEROPEN  // distance to wall between open/blocked
-//#define CENTERMIN   // min distance to wall in the front
-//#define IRMIN       // min possible reading of IR sensor
-//#define IRMAX       // max possible reading of IR sensor
+#define SIDEMAX  354   // largest side distance to wall in mm
+#define SIDEMIN  212   // smallest side distance to wall in mm
+#define CENTEROPEN  600// distance to wall between open/blocked
+#define CENTERMIN   150// min distance to wall in the front
+#define IRMIN       50// min possible reading of IR sensor
+#define IRMAX       800// max possible reading of IR sensor
 
 
 /* Classify
@@ -75,7 +75,55 @@ scenario_t Classify(int32_t left_mm, int32_t center_mm, int32_t right_mm) {
 
     scenario_t result = ClassificationError;
 
+
     // Add your your code here
+    //If any of the sensors report distances < 50 or > 800
+    if((left_mm <IRMIN) || left_mm >IRMAX || center_mm < IRMIN || center_mm > IRMAX || right_mm < IRMIN || right_mm > IRMAX){
+        return ClassificationError;
+    }
+    //TOO CLOSE!
+    int danger = 0;
+    if(left_mm <SIDEMIN){
+        danger |= LeftTooClose;
+    }
+    if(right_mm <SIDEMIN){
+            danger |= RightTooClose;
+        }
+    if(center_mm <CENTERMIN){
+            danger |= CenterTooClose;
+        }
+    if(danger != 0){
+        return (scenario_t)danger;
+    }
+    //Figuring out if side open or closed; side open when it is greater than or equal to side max value
+    int Openleft = (left_mm >= SIDEMAX);
+    int Openright = (right_mm >= SIDEMAX);
+    //Center is Open vs blocked
+    if(center_mm >= CENTEROPEN){
+        if(Openleft && Openright){
+            return CrossRoad;
+        }
+        if(Openleft){
+            return LeftJoint;
+        }
+        if(Openright){
+            return RightJoint;
+        }
+        return Straight;
+    }else{//BLOCKED
+        if(Openleft && Openright){
+                   return TeeJoint;
+               }
+               if(Openleft){
+                   return LeftTurn;
+               }
+               if(Openright){
+                   return RightTurn;
+               }
+               return Blocked;
+
+    }
+
 
 
     return result;

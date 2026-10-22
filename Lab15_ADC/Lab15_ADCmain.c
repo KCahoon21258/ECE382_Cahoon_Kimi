@@ -69,6 +69,15 @@ uint32_t FilteredLeft, FilteredCenter, FilteredRight;
 uint16_t DistLeft_mm, DistCenter_mm, DistRight_mm;
 
 bool IsSamplingDone;    // semaphore
+// LCD layout: rows and columns for Nokia5110_SetCursor2 (1-based)
+#define ROW_LEFT     3    // left sensor row
+#define ROW_CENTER   4    // center sensor row
+#define ROW_RIGHT    5    // right sensor row
+#define ROW_CLASS    6    // classification string row
+#define COL_ADC      3    // column where the ADC value starts
+#define COL_DIST     8    // column where the distance starts
+#define COL_CLASS    1    // column where the classification starts
+#define FIELD_WIDTH  5    // width of each printed number
 
 
 // =============== Program 15.1 =====================================
@@ -96,16 +105,26 @@ void LCDClear1(void){
 // L= 8847  199
 // C= 5846  273
 // R= 2274  800
+
 void LCDOut1(void){
 
     // Write this as part of Lab 15
 
     // At row 3 display the filtered left ADC data and the left distance
-
+        Nokia5110_SetCursor2(ROW_LEFT, COL_ADC);
+        Nokia5110_OutUDec(FilteredLeft, FIELD_WIDTH);
+        Nokia5110_SetCursor2(ROW_LEFT, COL_DIST);
+        Nokia5110_OutUDec(DistLeft_mm, FIELD_WIDTH);
     // At row 4 display the filtered center ADC data and the center distance
-
+        Nokia5110_SetCursor2(ROW_CENTER, COL_ADC);
+        Nokia5110_OutUDec(FilteredCenter, FIELD_WIDTH);
+        Nokia5110_SetCursor2(ROW_CENTER, COL_DIST);
+        Nokia5110_OutUDec(DistCenter_mm, FIELD_WIDTH);
     // At row 5 display the filtered right ADC data and the right distance
-
+        Nokia5110_SetCursor2(ROW_RIGHT, COL_ADC);
+        Nokia5110_OutUDec(FilteredRight, FIELD_WIDTH);
+        Nokia5110_SetCursor2(ROW_RIGHT, COL_DIST);
+        Nokia5110_OutUDec(DistRight_mm, FIELD_WIDTH);
 }
 
 
@@ -270,17 +289,30 @@ void LCDClear4(void){
 // C= 5846  273
 // R= 2274  800
 // RightJoint
+
+
 void LCDOut4(void){
 
-    // Write this as part of Lab 15
-
     // At row 3 display the filtered left ADC data and the left distance
-
-    // At row 4 display the filtered center ADC data and the center distance
-
-    // At row 5 display the filtered right ADC data and the right distance
+            Nokia5110_SetCursor2(ROW_LEFT, COL_ADC);
+            Nokia5110_OutUDec(FilteredLeft, FIELD_WIDTH);
+            Nokia5110_SetCursor2(ROW_LEFT, COL_DIST);
+            Nokia5110_OutUDec(DistLeft_mm, FIELD_WIDTH);
+        // At row 4 display the filtered center ADC data and the center distance
+            Nokia5110_SetCursor2(ROW_CENTER, COL_ADC);
+            Nokia5110_OutUDec(FilteredCenter, FIELD_WIDTH);
+            Nokia5110_SetCursor2(ROW_CENTER, COL_DIST);
+            Nokia5110_OutUDec(DistCenter_mm, FIELD_WIDTH);
+        // At row 5 display the filtered right ADC data and the right distance
+            Nokia5110_SetCursor2(ROW_RIGHT, COL_ADC);
+            Nokia5110_OutUDec(FilteredRight, FIELD_WIDTH);
+            Nokia5110_SetCursor2(ROW_RIGHT, COL_DIST);
+            Nokia5110_OutUDec(DistRight_mm, FIELD_WIDTH);
 
     // At row 6 display the classification.
+
+      Nokia5110_SetCursor2(ROW_CLASS, COL_CLASS);
+      Nokia5110_OutString(StrScenario[Classification]);
         
 
 }
@@ -348,7 +380,7 @@ int Program15_4(void) { // example program 15.1
 
 
 int main(void){
-	Program15_1();
-	//Program15_2();
-	//Program15_4();
+//	Program15_1();
+//	Program15_2();
+	Program15_4();
 }
