@@ -82,15 +82,15 @@ scenario_t Classify(int32_t left_mm, int32_t center_mm, int32_t right_mm) {
         return ClassificationError;
     }
     //TOO CLOSE!
-    int danger = 0;
+    int danger = 0; //danger means too close
     if(left_mm <SIDEMIN){
-        danger |= LeftTooClose;
+        danger |= LeftTooClose; // lef tall too close
     }
     if(right_mm <SIDEMIN){
-            danger |= RightTooClose;
+            danger |= RightTooClose; //right wall too close
         }
     if(center_mm <CENTERMIN){
-            danger |= CenterTooClose;
+            danger |= CenterTooClose; // center too close
         }
     if(danger != 0){
         return (scenario_t)danger;
@@ -101,26 +101,26 @@ scenario_t Classify(int32_t left_mm, int32_t center_mm, int32_t right_mm) {
     //Center is Open vs blocked
     if(center_mm >= CENTEROPEN){
         if(Openleft && Openright){
-            return CrossRoad;
+            return CrossRoad; // right anfd left open cross road
         }
         if(Openleft){
-            return LeftJoint;
+            return LeftJoint;// straight or left
         }
         if(Openright){
-            return RightJoint;
+            return RightJoint; //straight or right
         }
         return Straight;
     }else{//BLOCKED
         if(Openleft && Openright){
-                   return TeeJoint;
+                   return TeeJoint; // wall in front but can go left or right
                }
                if(Openleft){
-                   return LeftTurn;
+                   return LeftTurn; // wall in front and right blocked but can go left
                }
                if(Openright){
-                   return RightTurn;
+                   return RightTurn; // wall in front and left blocked but can go right
                }
-               return Blocked;
+               return Blocked; // all sides blocked off
 
     }
 
