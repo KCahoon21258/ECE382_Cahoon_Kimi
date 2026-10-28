@@ -67,9 +67,9 @@ void PWM_Init34(uint16_t period){
     TIMER_A0->CCTL[0] =	0x0000;		// CCI0 toggle
     TIMER_A0->CCR[0] = period;		// T_PWM is CCR0*4/3 us, if CCR0 = 15000, T_PWM = 20 ms.
     TIMER_A0->EX0 =	0x0000;		// divide by 1
-    TIMER_A0->CCTL[3] =	0x00E0;		// CCR3 toggle/reset
+    TIMER_A0->CCTL[3] =	0x0040;		// CCR3 toggle/reset
     TIMER_A0->CCR[3] =	0;	// CCR3 duty cycle is duty1/period
-    TIMER_A0->CCTL[4] =	0x00E0;  		// CCR4 toggle/reset
+    TIMER_A0->CCTL[4] =	0x0040;  		// CCR4 toggle/reset
     TIMER_A0->CCR[4] =	0;		// CCR4 duty cycle is duty2/period
     TIMER_A0->CTL =	0x02F0;			// SMCLK=12MHz, divide by 8, up-down mode
 

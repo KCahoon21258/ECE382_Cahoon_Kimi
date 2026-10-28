@@ -58,7 +58,7 @@ void TimerA2_Init(void(*task)(void), uint16_t period_4us){
 
     // halt timer
     // bits5-4,          stop mode
-
+    TIMER_A2->CTL = 0x0000;
 
     // SMCLK, divide by 4, stop mode, clear, no interrupt
     // bits15-10,        reserved
@@ -68,7 +68,7 @@ void TimerA2_Init(void(*task)(void), uint16_t period_4us){
     // bit3,             reserved
     // bit2,             set this bit to clear
     // bit1,             no interrupt on timer
-
+    TIMER_A2->CTL = 0x02C4;
 
     // bits15-14,        no capture mode
     // bits13-12,        capture/compare input select
@@ -85,23 +85,25 @@ void TimerA2_Init(void(*task)(void), uint16_t period_4us){
 
 
     // compare match value
-
+    TIMER_A2->CCTL[0] = 0x0010;
+    TIMER_A2->CCR[0] = (period_4us - 1);
 
     // configure for input clock divider (TAIDEX) /6
-
+    TIMER_A2->EX0 = 0x0005;
 
     // interrupts enabled in the main program after all devices initialized
     // priority 3, only upper 3 bits are used.
 	// Use TIMER_A2_IRQ and TIMER_A2_PRIORITY
-
+    NVIC->IP[12] = (3 << 5);
     // enable interrupt 12 in NVIC
-
+    NVIC->ISER[0] = 1 << TIMER_A2_IRQ;
 
     // reset and start Timer A2 in up mode
     // MC = Up mode
     // TACLR = reset
     // bits5-4=01,       up mode
     // bit2=1,           TACLR clear
+    TIMER_A2->CTL = 0x02D4;
 
 }
 
@@ -113,7 +115,7 @@ void TimerA2_Init(void(*task)(void), uint16_t period_4us){
 void TimerA2_Stop(void) {
     // solution
     // halt Timer A1 - MC  = stop mode
-
+    TIMER_A2->CTL = 0x0280;
 }
 
 
@@ -121,7 +123,7 @@ void TA2_0_IRQHandler(void) {
 
     // solution
     // acknowledge capture/compare interrupt 0 / CCIFG = no interrupt pending
-
+    TIMER_A2->CCTL[0] &= ~0x0001;
     // execute user task
-
+    (*TimerA2Task)();
 }

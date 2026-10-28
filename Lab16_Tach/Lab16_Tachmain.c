@@ -96,7 +96,7 @@ void LCDClear1(void){
 
 
     // Set contrast to 0xB1 (adjustable between 0xA0 and 0xCF if necessary)
-    uint8_t const contrast = 0xB1;
+    uint8_t const contrast = 0xC0;
     Nokia5110_SetContrast(contrast);    // Apply the contrast setting
 
     // Clear the entire display to prepare for new output
@@ -104,7 +104,7 @@ void LCDClear1(void){
 
     // Display the title and labels for the measurements (Left "L" and Right "R")
     Nokia5110_SetCursor2(1, 1); Nokia5110_OutString("Lab16_1");  // Title: Lab16_1
-    Nokia5110_SetCursor2(2, 1); Nokia5110_OutString("      L  R  ");  // Labels: L and R for left and right motor
+    Nokia5110_SetCursor2(2, 1); Nokia5110_OutString("     L     R");  // 12 chars
     Nokia5110_SetCursor2(3, 1); Nokia5110_OutString("P");   // Label for periods (P)
     Nokia5110_SetCursor2(4, 1); Nokia5110_OutString("S");   // Label for speeds (S)
     Nokia5110_SetCursor2(5, 1); Nokia5110_OutString("D");   // Label for distances (D)
@@ -115,9 +115,23 @@ void LCDSpeed1(void){
 
     // Write this as part of Lab 16
 
+//printing left and right periods on row 3
+    Nokia5110_SetCursor2(3,2);
+    Nokia5110_OutUDec(LeftPeriod,5);
+    Nokia5110_OutString(" ");
+    Nokia5110_OutUDec(RightPeriod,5);
 
+//printing left and right speed row 4
+    Nokia5110_SetCursor2(4,2);
+        Nokia5110_OutUDec(LeftSpeed_rpm,5);
+        Nokia5110_OutString(" ");
+        Nokia5110_OutUDec(RightSpeed_rpm,5);
 
-
+//left and right distances in mm row 5
+        Nokia5110_SetCursor2(5,2);
+            Nokia5110_OutSDec(LeftDistance_mm,5);
+            Nokia5110_OutString(" ");
+            Nokia5110_OutSDec(RightDistance_mm,5);
 
 
 
@@ -266,22 +280,21 @@ void Collect1(void) {
     // ========== Step 3: Adjust Motor Duty Cycle ==========
     // Update motor duty cycle and move motors forward at different power levels based on elapsed time.
     if(0 == time_10ms) {                // At the start (0 ms), set duty cycle to 20%.
-        duty_permil = 200;              // 20% duty cycle (200/1000)
-        Motor_Forward(duty_permil, duty_permil);
-    } else if(200 == time_10ms) {       // At 2 seconds (200 * 10 ms), set duty cycle to 40%.
-        duty_permil = 400;              // 40% duty cycle
-        Motor_Forward(duty_permil, duty_permil);
-    } else if(time_10ms == 400) {       // At 4 seconds (400 * 10 ms), set duty cycle to 60%.
-        duty_permil = 600;              // 60% duty cycle
-        Motor_Forward(duty_permil, duty_permil);
-    } else if(time_10ms == 600) {       // At 6 seconds (600 * 10 ms), set duty cycle to 80%.
-        duty_permil = 800;              // 80% duty cycle
-        Motor_Forward(duty_permil, duty_permil);
-    } else if(time_10ms == 800) {       // At 8 seconds (800 * 10 ms), reset duty cycle to 20%.
-        duty_permil = 200;              // 20% duty cycle
-        Motor_Forward(duty_permil, duty_permil);
-    }
-
+            duty_permil = 200;              // 20% duty cycle (200/1000)
+            Motor_Forward(duty_permil, duty_permil);
+        } else if(200 == time_10ms) {       // At 2 seconds (200 * 10 ms), set duty cycle to 40%.
+            duty_permil = 400;              // 40% duty cycle
+            Motor_Forward(duty_permil, duty_permil);
+        } else if(time_10ms == 400) {       // At 4 seconds (400 * 10 ms), set duty cycle to 60%.
+            duty_permil = 600;              // 60% duty cycle
+            Motor_Forward(duty_permil, duty_permil);
+        } else if(time_10ms == 600) {       // At 6 seconds (600 * 10 ms), set duty cycle to 80%.
+            duty_permil = 800;              // 80% duty cycle
+            Motor_Forward(duty_permil, duty_permil);
+        } else if(time_10ms == 800) {       // At 8 seconds (800 * 10 ms), reset duty cycle to 20%.
+            duty_permil = 200;              // 20% duty cycle
+            Motor_Forward(duty_permil, duty_permil);
+        }
     // ========== Step 4: Record Data ==========
     // If we are still within the 10-second data collection window, store the data in buffers.
     if(time_10ms < 1000){  // 1000 * 10 ms = 10 seconds
@@ -308,7 +321,7 @@ void Collect1(void) {
 
     // ========== Step 6: Stop Condition ==========
     // If we have collected data for 10 seconds or if a bump sensor is triggered, stop the motors and the timer.
-    if((1000 == time_10ms) || Bump_Read()){  // Either the time hits 10 seconds or a bump is detected.
+    if((1000 == time_10ms || Bump_Read())){  // Either the time hits 10 seconds or a bump is detected.
         duty_permil = 0;                     // Set duty cycle to 0 to stop the motors.
         Motor_Coast();                       // Coast the motors (stop them gently).
         IsCollectionDone = true;             // Set the collection flag to indicate data collection is complete.
@@ -328,6 +341,7 @@ int Program16_1(void){
     Nokia5110_Init();       // Initialize the Nokia 5110 LCD display.
     LCDClear1();            // Clear and set up the LCD display for Program 16.1.
     Tachometer_Init();      // Initialize the tachometer to measure wheel speeds and distances.
+    Tachometer_ResetSteps();
 
     // Initialize UART for communication over USB (baud rate = 115200 bps).
     const uint32_t baudrate = 115200;
@@ -384,11 +398,11 @@ typedef struct command {
 } command_t;
 
 // Control parameters for various states (distances and duty cycles)
-#define FRWD_DIST       0   // Replace this line for forward distance
-#define BKWD_DIST       0   // Replace this line for backward distance
-#define TR90_DIST       0   // Replace this line for 90 degree turn
-#define TR60_DIST       0   // Replace this line for 60 degree turn
-#define TR30_DIST       0   // Replace this line for 30 degree turn
+#define FRWD_DIST       700   // Replace this line for forward distance
+#define BKWD_DIST       90   // Replace this line for backward distance
+#define TR90_DIST       110   // Replace this line for 90 degree turn
+#define TR60_DIST       73   // Replace this line for 60 degree turn
+#define TR30_DIST       37   // Replace this line for 30 degree turn
 
 #define NUM_STATES      5     // Number of robot states
 #define LEN_STR_STATE   5     // String length for state names
@@ -414,6 +428,12 @@ static void LCDClear3(void) {
 // Update the LCD with the current state and motor data
 static void LCDOut3(void) {
     // Write your code here
+    Nokia5110_SetCursor2(3,4);
+    Nokia5110_OutString(strState[CurrentState]);
+    Nokia5110_SetCursor2(5,2);
+    Nokia5110_OutSDec(LeftDistance_mm, 5);
+    Nokia5110_OutString(" ");
+    Nokia5110_OutSDec(RightDistance_mm, 5);
 
 }
 
@@ -434,7 +454,7 @@ static void Controller3(void) {
 
     // FSM Output: Execute the motor command for the current state
     // Write your code here
-
+    ControlCommands[CurrentState].MotorFunction(left_permil, right_permil);
     // State transition logic based on bump sensors and distance
     bumpRead = Bump_Read();  // Read bump sensor status
     Tachometer_GetDistances(&LeftDistance_mm, &RightDistance_mm);  // Get current wheel distances
@@ -447,19 +467,41 @@ static void Controller3(void) {
         case Forward:  // Moving forward
 
             // Write your code here
+            if(bumpRead & 0x0C){ //bump 3 or 4
+                ControlCommands[LeftTurn].dist_mm = TR90_DIST;
+                NextState=Backward;
+            }else if(bumpRead & 0x01){ //bump 1
+                ControlCommands[LeftTurn].dist_mm = TR30_DIST;
+                                NextState=LeftTurn;
+            }else if(bumpRead & 0x02){ //bump 2
+                ControlCommands[LeftTurn].dist_mm = TR60_DIST;
+                NextState = LeftTurn;
+            }else if(bumpRead & 0x10){ //bump 5
+                ControlCommands[RightTurn].dist_mm = TR60_DIST;
+                NextState = RightTurn;
 
+            }else if(bumpRead & 0x20){ //bump 6
+                ControlCommands[RightTurn].dist_mm = TR30_DIST;
+                NextState = RightTurn;
+            }else if(LeftDistance_mm >= ControlCommands[CurrentState].dist_mm){
+                NextState= Stop;
+            }
             break;
 
         case Backward:  // Moving backward
 
             // Write your code here
-
+            if(LeftDistance_mm <= -ControlCommands[CurrentState].dist_mm){
+                NextState= LeftTurn;
+            }
             break;
 
         case LeftTurn:  // Turning left
 
             // Write your code here
-
+            if(RightDistance_mm >= ControlCommands[CurrentState].dist_mm){
+                NextState = Forward;
+            }
             break;
 
         case RightTurn:  // Turning right
@@ -494,10 +536,12 @@ void Program16_3(void) {
     Bump_Init();            // Initialize bump sensors
     Motor_Init();           // Initialize motor driver
     Nokia5110_Init();       // Initialize Nokia 5110 LCD display
-    Tachometer_Init();      // Initialize tachometers for wheel distance measurement
+    Tachometer_Init();
+    LeftDistance_mm = 0;
+    RightDistance_mm = 0;
 
     // Set LCD contrast
-    uint8_t const contrast = 0xA8;
+    uint8_t const contrast = 0xC0;
     Nokia5110_SetContrast(contrast);  // Adjust LCD contrast
 
     // Set TimerA2 to call the Controller3() function every 20 ms (50 Hz)
@@ -525,9 +569,43 @@ void Program16_3(void) {
         }
     }
 }
+void ProgramTest(void){
+    DisableInterrupts();
+    Clock_Init48MHz();
+    LaunchPad_Init();
+    Motor_Init();
+    Nokia5110_Init();
+    Nokia5110_SetContrast(0xC0);
+    Tachometer_Init();
+    Tachometer_ResetSteps();
+    EnableInterrupts();
 
+    uint16_t duties[4] = {200, 400, 600, 800};
+    for(int i = 0; i < 4; i++){
+        Motor_Forward(duties[i], duties[i]);
+        Clock_Delay1ms(2000);                       // let the speed settle
+
+        uint16_t lp, rp;
+        Tachometer_GetSpeeds(&lp, &rp);
+        uint16_t lrpm = (lp == 0) ? 0 : PULSE2RPM / lp;
+
+        Nokia5110_Clear();
+        Nokia5110_OutString("Duty/10:");
+        Nokia5110_OutUDec(duties[i] / 10, 3);
+        Nokia5110_SetCursor2(2, 1);
+        Nokia5110_OutString("Period:");
+        Nokia5110_OutUDec(lp, 5);
+        Nokia5110_SetCursor2(3, 1);
+        Nokia5110_OutString("RPM:");
+        Nokia5110_OutUDec(lrpm, 5);
+        Clock_Delay1ms(2000);                       // time to read the LCD
+    }
+    Motor_Coast();
+    while(1);
+}
 
 void main(void){
-    //Program16_1();
+//    Program16_1();
+//    ProgramTest();
     Program16_3();
 }

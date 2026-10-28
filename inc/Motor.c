@@ -169,7 +169,7 @@ void Motor_Forward(uint16_t leftDuty_permil, uint16_t rightDuty_permil){
     // write this as part of Lab 13
 
     // set direction of motors
-    P5 -> OUT |= 0x30;
+    P5->OUT &= ~0x30;
     // update PWMs
     PWM_DutyLeft(leftDuty_permil);
     PWM_DutyRight(rightDuty_permil);
@@ -191,7 +191,7 @@ void Motor_TurnRight(uint16_t leftDuty_permil, uint16_t rightDuty_permil){
 
     // write this as part of Lab 13
     // set direction of motors
-    P5 -> OUT = (P5->OUT & ~0x30) | 0x10;
+    P5->OUT = (P5->OUT & ~0x30) | 0x20;
     // update PWMs
     PWM_DutyLeft(leftDuty_permil);
     PWM_DutyRight(rightDuty_permil);
@@ -213,7 +213,7 @@ void Motor_TurnLeft(uint16_t leftDuty_permil, uint16_t rightDuty_permil){
 
     // Write this as part of Lab 13
     // Set direction of motors
-    P5 -> OUT = (P5->OUT & ~0x30) | 0x20;
+    P5->OUT = (P5->OUT & ~0x30) | 0x10;
     // update PWMs
     PWM_DutyLeft(leftDuty_permil);
     PWM_DutyRight(rightDuty_permil);
@@ -236,8 +236,7 @@ void Motor_Backward(uint16_t leftDuty_permil, uint16_t rightDuty_permil){
 
     // write this as part of Lab 13
     // set direction of motors
-    P5->OUT &= ~0x30;
-    // update PWMs
+    P5->OUT |= 0x30;    // update PWMs
     PWM_DutyLeft(leftDuty_permil);
     PWM_DutyRight(rightDuty_permil);
     // Activate motors

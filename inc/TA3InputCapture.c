@@ -83,7 +83,7 @@ void TimerA3Capture_Init(void(*task0)(uint16_t time), void(*task1)(uint16_t time
 
     // Set Timer A3 source to SMCLK (12 MHz),  clock divider /1, and stop mode
     // interrupt disabled, no interrupt pending
-	TIMER_A3->CTL = 0x0204;
+	TIMER_A3->CTL = 0x0200;
 
     // Set input clock divider to /8
     TIMER_A3->EX0 |= 0x0007;
