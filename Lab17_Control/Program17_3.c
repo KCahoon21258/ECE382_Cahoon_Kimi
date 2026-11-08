@@ -127,7 +127,7 @@ static void LCDClear(void) {
 
     // Set the contrast level; 0xB1 works well on the red SparkFun display.
     // Adjust this from 0xA0 (lighter) to 0xCF (darker) if needed.
-    uint8_t const contrast = 0xB1;
+    uint8_t const contrast = 0xC0;
     Nokia5110_SetContrast(contrast);  // Apply the contrast setting
     Nokia5110_Clear();                // Clear the entire display screen
 
@@ -379,15 +379,16 @@ static void Controller(void){
 
 
     // Calculate error as the difference between Left and Right wall distances
-    Error = 0;
+    Error = (Left-Right)/2;
+    int32_t u = (Kp * Error) / GAIN_DIVIDER; //steering effort proportional to error
 
     // Calculate the left and right motor duty cycles based on proportional control
-    int16_t leftDuty_permil = 0;   // Adjust left motor speed based on error
-    int16_t rightDuty_permil = 0;  // Adjust right motor speed based on error
+    int16_t leftDuty_permil = PWM_AVERAGE - u;   // Adjust left motor speed based on error
+    int16_t rightDuty_permil = PWM_AVERAGE + u;  // Adjust right motor speed based on error
 
     // Ensure the calculated PWM duty cycles are within the motor's operational range
-    leftDuty_permil = 0;
-    rightDuty_permil = 0;
+    leftDuty_permil = MINMAX(PWMIN,PWMAX, leftDuty_permil);
+    rightDuty_permil = MINMAX(PWMIN, PWMAX, rightDuty_permil);
 
 
     // ====================================================================

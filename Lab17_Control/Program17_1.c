@@ -134,7 +134,7 @@ static void LCDClear(void){
 
     // Contrast value 0xB1 looks good on red SparkFun.
     // Adjust this from 0xA0 (lighter) to 0xCF (darker) if necessary.
-    uint8_t const contrast = 0xB1;
+    uint8_t const contrast = 0xC0;
     Nokia5110_SetContrast(contrast);
 
     Nokia5110_Clear();  // erase entire display
@@ -385,32 +385,32 @@ static void Controller(void){
     // ====================================================================
 
     // Obtain tachometer data and store in arrays.
-    Tachometer_GetSpeeds(0, 0);
+    Tachometer_GetSpeeds(&LeftTachoPeriod[idxTachoData], &RightTachoPeriod[idxTachoData]);
     // Update index in circular buffer.
-
+    idxTachoData = (idxTachoData + 1) % TACHBUFF_SIZE;
     // Step 1: Calculate average tachometer period over last ten values.
-    uint16_t leftPeriod = 0;
-    uint16_t rightPeriod = 0;
+    uint16_t leftPeriod = average(LeftTachoPeriod, TACHBUFF_SIZE);
+    uint16_t rightPeriod = average(RightTachoPeriod, TACHBUFF_SIZE);
 
     // Step 2: Calculate actual motor speed (RPM) using tachometer data.
-    LeftSpeed_rpm = 0;
-    RightSpeed_rpm = 0;
+    LeftSpeed_rpm = PULSE2RPM/leftPeriod;
+    RightSpeed_rpm = PULSE2RPM/rightPeriod;
 
     // Step 3: Calculate speed errors by comparing to desired speed.
-    ErrorL = 0;
-    ErrorR = 0;
+    ErrorL = (int32_t)DesiredSpeed_rpm - (int32_t)LeftSpeed_rpm;
+    ErrorR = (int32_t)DesiredSpeed_rpm - (int32_t)RightSpeed_rpm;
 
     // Step 4: Accumulate errors for integral control.
-    AccumSpeedErrorL = 0;
-    AccumSpeedErrorR = 0;
+    AccumSpeedErrorL  += ErrorL;
+    AccumSpeedErrorR  += ErrorR;
 
     // Step 5: Calculate control outputs (duty cycles) using PI control formula.
-    LeftDuty_permil = 0;
-    RightDuty_permil = 0;
+    LeftDuty_permil = (Kp * ErrorL + Ki * AccumSpeedErrorL) / GAIN_DIVIDER;
+    RightDuty_permil = (Kp * ErrorR + Ki * AccumSpeedErrorR) / GAIN_DIVIDER;
 
     // Step 6: Ensure duty cycles are within predefined bounds, MINMAX.
-    LeftDuty_permil = 0;
-    RightDuty_permil = 0;
+    LeftDuty_permil = MINMAX(PWMMIN, PWMMAX, LeftDuty_permil);
+    RightDuty_permil = MINMAX(PWMMIN, PWMMAX, RightDuty_permil);
 
 	
     // ====================================================================

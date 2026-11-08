@@ -570,6 +570,7 @@ void Program16_3(void) {
     }
 }
 void ProgramTest(void){
+    //I made this test bc the wheels were spinning the wrong way
     DisableInterrupts();
     Clock_Init48MHz();
     LaunchPad_Init();
